@@ -9,6 +9,7 @@ local height = 6
 local buffer
 local window
 local step = 0
+local last_mood
 
 local function can_show()
     return config.window
@@ -61,18 +62,26 @@ local function show()
     vim.wo[window].list = false
 end
 
+local function redraw_during_search()
+    if vim.fn.getcmdtype():find('[/?]') then
+        vim.api.nvim__redraw({ win = window, flush = true })
+    end
+end
+
 function M.draw(mood, highlight)
     if not can_show() then
         hide()
         return
     end
     show()
-    step = step + 1
+    step = mood == last_mood and step + 1 or 0
+    last_mood = mood
     local animation = animations[mood]
     local index = math.floor(step / animation.ticks) % #animation + 1
     local frame = animation[index]:gsub('\n$', '')
     vim.api.nvim_buf_set_lines(buffer, 0, -1, false, vim.split(frame, '\n'))
     vim.wo[window].winhighlight = 'NormalFloat:' .. highlight
+    redraw_during_search()
 end
 
 return M

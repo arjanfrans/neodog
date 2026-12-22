@@ -10,6 +10,9 @@ local highlights = {
     happy = 'NeodogHappy',
     angry = 'NeodogAngry',
     asleep = 'NeodogAsleep',
+    howling = 'NeodogCalm',
+    sniffing = 'NeodogCalm',
+    fetching = 'NeodogHappy',
 }
 
 local default_links = {
@@ -32,6 +35,9 @@ local function face()
         running = 'U･ᴥ･U/',
         happy = 'U^ᴥ^U ♥',
         asleep = 'U-ᴥ-U zZ',
+        howling = 'U-ᴼ-U ♪',
+        sniffing = 'U･ᴥ･U ?',
+        fetching = 'U^ᴥ^U o',
     })[current]
 end
 
@@ -78,6 +84,12 @@ function _G.NeodogClick(_, _, mouse_button)
     end
 end
 
+local function fetch_yank()
+    if vim.v.event.operator == 'y' then
+        mood.throw_ball()
+    end
+end
+
 function M.setup(options)
     for name, value in pairs(options or {}) do
         config[name] = value
@@ -89,6 +101,7 @@ function M.setup(options)
     local group = vim.api.nvim_create_augroup('neodog', { clear = true })
     vim.api.nvim_create_autocmd('ColorScheme', { group = group, callback = define_highlights })
     vim.api.nvim_create_autocmd('BufWritePost', { group = group, callback = M.pet })
+    vim.api.nvim_create_autocmd('TextYankPost', { group = group, callback = fetch_yank })
     vim.api.nvim_create_user_command('Neodog', M.toggle, { desc = 'Show or hide the dog' })
 
     if timer then
